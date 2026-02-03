@@ -8,8 +8,8 @@ pub static BASE_URL: Lazy<String> = Lazy::new(|| {
         .unwrap_or_else(|_| "http://10.0.1.3:12344".to_string())
 });
 
-pub const CATALOG: &'static str = "/catalog";
+pub const RUN: &'static str = "/run";
 pub const JOBS: &'static str = "/jobs";
 pub const EVENTS: &'static str = "/events";
-pub const RUN: &'static str = "/run";
-
+pub const RESULTS: &'static str = "/results";
+pub const CATALOG: &'static str = "/catalog";

@@ -3,7 +3,7 @@ use crate::api::error::APIErrorBody;
 use crate::services::clients::malexp::MalexpClient;
 
 impl MalexpClient {
-    pub async fn get_catalog(&self) -> Result<Catalog, APIErrorBody> {
+    pub async fn get_catalog(&self) -> anyhow::Result<Catalog> {
         self.get_json::<Catalog>(crate::consts::client::malexp::CATALOG).await
     }
 }

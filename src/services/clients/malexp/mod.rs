@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod events;
 pub mod run;
+pub mod results;
 
 use std::time::Duration;
 
@@ -18,6 +19,8 @@ pub struct MalexpClient {
     http: reqwest::Client,
     es_http: reqwest::Client,
 }
+
+// TODO: change Result<..., APIErrorBody> to anyhow::Result<...>
 
 impl MalexpClient {
     pub fn new(base_url: impl Into<String>) -> Self {
@@ -54,15 +57,15 @@ impl MalexpClient {
     async fn get_json<T: for<'de> serde::Deserialize<'de>>(
         &self,
         path: &str
-    ) -> Result<T, APIErrorBody> {
+    ) -> anyhow::Result<T> {
         let response = self.http.get(self.url(path))
             .send()
             .await
-            .map_err(|e| APIErrorBody { title: "Network Error".to_string(), detail: Some(e.to_string()) })?;
+            .context("Failed to get from malexp api")?;
         Self::parse_json_response::<T>(response).await
     }
 
-    async fn post_json<B, T>(&self, path: &str, body: &B) -> Result<T, APIErrorBody>
+    async fn post_json<B, T>(&self, path: &str, body: &B) -> anyhow::Result<T>
     where
         B: serde::Serialize,
         T: for<'de> serde::Deserialize<'de>,
@@ -71,36 +74,11 @@ impl MalexpClient {
             .json(body)
             .send()
             .await
-            .map_err(|e| APIErrorBody { title: "Network Error".to_string(), detail: Some(e.to_string()) })?;
-        // Self::parse_json_response::<T>(response).await
+            .context("Failed to post to malexp api")?;
         Self::parse_json_response::<T>(response).await
     }
 
-    async fn parse_json_response<T>(response: reqwest::Response) -> Result<T, APIErrorBody>
-    where
-        T: for<'de> serde::Deserialize<'de>,
-    {
-        Self::parse_json_response_anyhow(response)
-            .await
-            .map_err(|e| {
-                tracing::error!("{:#}", e);
-                APIErrorBody { title: "Upstream API Error".to_string(), detail: Some(e.to_string()) }
-            })
-        // let status = response.status();
-        // if !status.is_success() {
-        //     let text = response.text().await.unwrap_or_default();
-        //     let message = serde_json::from_str::<APIErrorBody>(&text)
-        //         .map(|b| b.detail)
-        //         .unwrap_or(Some(text));
-        //     return Err(APIErrorBody { title: "Internal Server Error".to_string(), detail: message });
-        // }
-
-        // response.json::<T>()
-        //     .await
-        //     .map_err(|e| APIErrorBody { title: "Invalid Json".to_string(), detail: Some(e.to_string()) })
-    }
-
-    async fn parse_json_response_anyhow<T>(response: reqwest::Response) -> anyhow::Result<T>
+    async fn parse_json_response<T>(response: reqwest::Response) -> anyhow::Result<T>
     where
         T: for<'de> serde::Deserialize<'de>,
     {
@@ -157,7 +135,6 @@ impl MalexpClient {
                             if let Some(id) = &frame.id {
                                 ev = ev.id(id.clone());
                             }
-                            println!("{:?}", ev);
                             yield ev;
                         }
                     }

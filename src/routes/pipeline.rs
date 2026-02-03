@@ -11,7 +11,7 @@ pub async fn catalog(client: &State<MalexpClient>) -> APIResponse<Catalog> {
     let catalog = match client.get_catalog().await {
         Ok(v) => v,
         Err(e) => {
-            error!("{}: {}", e.title, e.detail.unwrap_or_else(|| "no detail".to_string()));
+            // error!("{}: {}", e.title, e.detail.unwrap_or_else(|| "no detail".to_string()));
             return APIResponse::err_internal("Internal Server Error", "Please try again later");
         }
     };
