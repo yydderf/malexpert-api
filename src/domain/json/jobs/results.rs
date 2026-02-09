@@ -13,10 +13,12 @@ pub(crate) struct AnalyzerResult {
     pub imports: Vec<AnalyzerImport>,
 }
 
+// return {"total_embed": tot_cnt, "null_embed": imp_lib_cnt}
+
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct EncoderResult {
-    pub total_func: usize,
-    pub encoded_func: usize,
+    pub total_embed: usize,
+    pub null_embed: usize,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
@@ -26,8 +28,14 @@ pub(crate) struct ExpanderResult {
     pub expded_df: Vec<AnalyzerImport>,
 }
 
+// return {"total_func_before": enc_embed_tot, "null_embed_before": enc_embed_null,
+//         "total_func_after": aug_embed_tot, "null_embed_after": aug_embed_null}
+
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct AugmentorResult {
+    pub total_embed: usize,
+    pub null_embed_before: usize,
+    pub null_embed_after: usize,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
