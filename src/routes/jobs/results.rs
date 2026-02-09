@@ -27,6 +27,9 @@ pub async fn job_results(
 ) -> APIResponse<StageResult> {
     match client.get_job_results(job_id, stage).await {
         Ok(result) => APIResponse::ok(result),
-        Err(e) => APIResponse::err_internal("Internal Server Error", format!("{e}")),
+        Err(e) => {
+            println!("{}", e);
+            APIResponse::err_internal("Internal Server Error", "")
+        },
     }
 }

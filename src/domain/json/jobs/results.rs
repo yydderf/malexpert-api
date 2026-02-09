@@ -14,15 +14,20 @@ pub(crate) struct AnalyzerResult {
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct EncoderResult {
+    pub total_func: usize,
+    pub encoded_func: usize,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct ExpanderResult {
+    pub orig_func: usize,
+    pub expd_func: usize,
+    pub expded_df: Vec<AnalyzerImport>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct AugmentorResult {
-}
-
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-pub(crate) struct EncoderResult {
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]

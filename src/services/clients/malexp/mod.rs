@@ -99,7 +99,7 @@ impl MalexpClient {
         }
 
         let value = serde_json::from_slice::<T>(&bytes)
-            .context("Failed to deserialize JSON response")?;
+            .with_context(|| format!("Failed to deserialize JSON response: {:?}", bytes))?;
 
         Ok(value)
     }
