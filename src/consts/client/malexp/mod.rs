@@ -10,6 +10,6 @@ pub static BASE_URL: Lazy<String> = Lazy::new(|| {
 
 pub const RUN: &'static str = "/run";
 pub const JOBS: &'static str = "/jobs";
-pub const EVENTS: &'static str = "/events";
+// pub const EVENTS: &'static str = "/events";
 pub const RESULTS: &'static str = "/results";
 pub const CATALOG: &'static str = "/catalog";

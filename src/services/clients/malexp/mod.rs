@@ -126,6 +126,7 @@ impl MalexpClient {
                         for frame in frames {
                             let mut ev = Event::data(frame.data);
 
+                            // event - hello / heartbeat / error / message
                             if let Some(ev_name) = frame.event {
                                 ev = ev.event(ev_name)
                             } else {

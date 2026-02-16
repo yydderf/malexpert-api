@@ -40,10 +40,46 @@ pub(crate) struct AugmentorResult {
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct DetectorResult {
+    pub benign_prob: f32,
+    pub malicious_prob: f32,
+}
+
+//  "nodes": [
+//    {
+//      "id": 0,
+//      "label": "fcn.0040101c",
+//      "importance": 0.25053054094314575
+//    },
+//  "links": [
+//    {
+//      "source": 0,
+//      "target": 3,
+//      "importance": 0.1735733598470688
+//    },
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct GraphNode {
+    pub id: u32,
+    pub label: String,
+    pub importance: f32,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct GraphLink {
+    pub source: u32,
+    pub target: u32,
+    pub importance: f32,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ExplainerGraph {
+    pub nodes: Vec<GraphNode>,
+    pub links: Vec<GraphLink>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct ExplainerResult {
+    pub graph: ExplainerGraph,
 }
 
 // {

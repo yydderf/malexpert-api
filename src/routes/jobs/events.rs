@@ -18,12 +18,12 @@ impl<'r> FromRequest<'r> for LastEventId {
     }
 }
 
-#[get("/<job_id>/events")]
+#[get("/<job_id>/events/<event_type>")]
 pub async fn proxy_job_events(
-    client: &State<MalexpClient>, job_id: &str, last_id: LastEventId
+    client: &State<MalexpClient>, job_id: &str, event_type: &str, last_id: LastEventId
 ) -> ExtHeader<EventStream![]> {
     let id = last_id.0.as_deref().unwrap_or("$");
-    let stream = client.get_events(job_id, id)
+    let stream = client.get_events(job_id, event_type, id)
         .await
         .expect("should get events");
     let headers = vec![
