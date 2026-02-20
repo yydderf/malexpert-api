@@ -8,6 +8,8 @@ use crate::domain::json::jobs::results::{
     EncoderResult,
     DetectorResult,
     ExplainerResult,
+    TempGraph,
+    StageTempGraph,
 };
 use crate::consts::client::malexp;
 
@@ -40,7 +42,7 @@ impl MalexpClient {
                 StageResult::$V(r)
             }};
         }
-        Ok(match stage{
+        Ok(match stage {
             StageKind::Analyzer  => fetch_wrap!(AnalyzerResult, Analyzer),
             StageKind::Expander  => fetch_wrap!(ExpanderResult, Expander),
             StageKind::Augmentor => fetch_wrap!(AugmentorResult, Augmentor),
@@ -48,13 +50,16 @@ impl MalexpClient {
             StageKind::Detector  => fetch_wrap!(DetectorResult, Detector),
             StageKind::Explainer => fetch_wrap!(ExplainerResult, Explainer),
         })
-        // Ok(match stage {
-        //     StageKind::Analyzer  => StageResult::Analyzer(self.get_stage_json(job_id, stage).await?),
-        //     StageKind::Expander  => StageResult::Expander(self.get_stage_json(job_id, stage).await?),
-        //     StageKind::Augmentor => StageResult::Augmentor(self.get_stage_json(job_id, stage).await?),
-        //     StageKind::Encoder   => StageResult::Encoder(self.get_stage_json(job_id, stage).await?),
-        //     StageKind::Detector  => StageResult::Detector(self.get_stage_json(job_id, stage).await?),
-        //     StageKind::Explainer => StageResult::Explainer(self.get_stage_json(job_id, stage).await?),
-        // })
+    }
+
+    pub async fn get_job_results_graph(&self, job_id: &str, stage: StageKind) -> anyhow::Result<StageTempGraph> {
+        let stage_str = stage.as_str();
+        let path = format!("{}/{}{}/{}{}", malexp::JOBS, job_id, malexp::RESULTS, &stage_str, malexp::TEMP_GRAPH);
+        let graph = self.get_json::<TempGraph>(&path).await.unwrap();
+
+        Ok(StageTempGraph {
+            stage: stage_str.to_string(),
+            temp_graph: graph,
+        })
     }
 }

@@ -13,3 +13,4 @@ pub const JOBS: &'static str = "/jobs";
 // pub const EVENTS: &'static str = "/events";
 pub const RESULTS: &'static str = "/results";
 pub const CATALOG: &'static str = "/catalog";
+pub const TEMP_GRAPH: &'static str = "/graph";

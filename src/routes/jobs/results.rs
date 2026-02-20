@@ -1,7 +1,7 @@
 use rocket::request::FromParam;
 use rocket::State;
 
-use crate::domain::json::jobs::results::{StageKind, StageResult};
+use crate::domain::json::jobs::results::{StageKind, StageResult, StageTempGraph};
 use crate::api::{error::APIErrorBody, response::APIResponse};
 use crate::services::clients::malexp::MalexpClient;
 
@@ -27,6 +27,19 @@ pub async fn job_results(
 ) -> APIResponse<StageResult> {
     match client.get_job_results(job_id, stage).await {
         Ok(result) => APIResponse::ok(result),
+        Err(e) => {
+            println!("{}", e);
+            APIResponse::err_internal("Internal Server Error", "")
+        },
+    }
+}
+
+#[get("/<job_id>/results/<stage>/graph")]
+pub async fn job_results_graph(
+    client: &State<MalexpClient>, job_id: &str, stage: StageKind
+) -> APIResponse<StageTempGraph> {
+    match client.get_job_results_graph(job_id, stage).await {
+        Ok(graph) => APIResponse::ok(graph),
         Err(e) => {
             println!("{}", e);
             APIResponse::err_internal("Internal Server Error", "")

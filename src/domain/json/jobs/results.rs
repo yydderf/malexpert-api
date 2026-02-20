@@ -110,3 +110,44 @@ pub(crate) enum StageKind {
     Explainer,
 }
 
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct TempGraphItem {
+    pub id: String,
+    pub label: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fill: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub intensity: Option<f32>,
+
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct TempGraphDelta {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nodes: Option<Vec<TempGraphItem>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edges: Option<Vec<TempGraphItem>>,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct TimeStamp {
+    pub start: f64,
+    pub end: f64,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct TempGraph {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub create: Option<TempGraphDelta>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update: Option<TempGraphDelta>,
+    pub ts: TimeStamp,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct StageTempGraph {
+    pub stage: String,
+    pub temp_graph: TempGraph,
+}
