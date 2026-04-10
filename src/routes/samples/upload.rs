@@ -8,6 +8,7 @@ use crate::domain::sample::Sample;
 use crate::domain::bininfo::BinaryKind;
 use crate::domain::json::samples::upload::UploadResp;
 use crate::api::response::APIResponse;
+use tracing::error;
 
 fn upload_preprocess() -> Result<(String, PathBuf), Status> {
     let sample = Sample::create();
@@ -47,6 +48,7 @@ pub async fn upload_binary_form(mut file: Form<TempFile<'_>>) -> APIResponse<Upl
     let tmp_path = match file.path() {
         Some(p) => p,
         None => {
+            error!("uploaded file not found");
             return APIResponse::err_internal("Internal Server Error", "Please try again later")
         }
     };
@@ -54,6 +56,7 @@ pub async fn upload_binary_form(mut file: Form<TempFile<'_>>) -> APIResponse<Upl
     match lazy_validate_binary(tmp_path) {
         Ok(BinaryKind::Elf | BinaryKind::PE | BinaryKind::Mach) => {}
         Ok(_) | Err(_) => {
+            error!("unsupported file type");
             return APIResponse::err_unsupported("Unsupported File Type", "Please upload a valid ELF/PE binary")
         }
     }
@@ -61,11 +64,14 @@ pub async fn upload_binary_form(mut file: Form<TempFile<'_>>) -> APIResponse<Upl
     let (sample_id, sample_path) = match upload_preprocess() {
         Ok(v) => v,
         Err(_) => {
+            error!("failed to preprocess uploaded file");
             return APIResponse::err_internal("Internal Server Error", "Please try again later")
         }
     };
 
-    if file.persist_to(&sample_path).await.is_err() {
+    // if file.persist_to(&sample_path).await.is_err() {
+    if let Err(e) = file.persist_to(&sample_path).await {
+        error!("failed to persist file to {:?}: {:?}", sample_path, e);
         return APIResponse::err_internal("Internal Server Error", "Please try again later");
     }
 

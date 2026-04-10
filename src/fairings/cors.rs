@@ -19,7 +19,7 @@ impl Fairing for Cors {
         if let Some(origin) = req.headers().get_one("Origin") {
             if ALLOWED_ORIGINS.contains(&origin) {
                 res.set_header(Header::new("Access-Control-Allow-Origin", origin));
-                res.set_header(Header::new("Access-Control-Allowed-Credentials", "true"));
+                res.set_header(Header::new("Access-Control-Allow-Credentials", "true"));
                 res.set_header(Header::new("Vary", "Origin"));
             }
         }

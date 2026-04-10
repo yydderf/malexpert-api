@@ -1,4 +1,5 @@
 target
 .cargo
 **/*.sh
+!dockerfiles/entrypoint.sh
 **/*.tar.gz
